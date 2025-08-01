@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Memories</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a personal touch -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Custom styles for the polaroid effect and fonts */
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #fffbf7; /* A warm, soft off-white */
+      }
+      .font-dancing-script {
+        font-family: "Dancing Script", cursive;
+      }
+      .polaroid {
+        background-color: white;
+        padding: 1rem;
+        padding-bottom: 3.5rem; /* Space for the caption */
+        border-radius: 0.25rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        position: relative;
+        animation: fadeIn 0.8s ease-out;
+      }
+      .polaroid:hover {
+        transform: scale(1.05) !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2),
+          0 10px 10px -5px rgba(0, 0, 0, 0.08);
+        z-index: 10;
+      }
+      .polaroid-caption {
+        position: absolute;
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+        text-align: center;
+        font-size: 1.1rem;
+      }
+      /* Animation for polaroids appearing */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* Modal styles */
+      .modal-overlay {
+        transition: opacity 0.3s ease-in-out;
+      }
+      .modal-content {
+        transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="text-gray-800">
+    <!-- Header Section -->
+    <header class="text-center py-12 md:py-16 px-4">
+      <h1 class="font-dancing-script text-6xl md:text-8xl text-rose-500">
+        Our Story
+      </h1>
+      <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+        A collection of moments that made us, us. Happy Girlfriend's Day!
+      </p>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+      <!-- Quiz Container -->
+      <div id="quiz-container" class="text-center mb-12 min-h-[150px]">
+        <!-- Quiz questions will be dynamically added here -->
+      </div>
+
+      <!-- Polaroid Gallery -->
+      <div
+        id="memory-gallery"
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-10 md:gap-12"
+      >
+        <!-- Memories will be dynamically added here by JavaScript -->
+      </div>
+    </main>
+
+    <!-- Modal for viewing a single memory -->
+    <div
+      id="memory-modal"
+      class="modal-overlay fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 opacity-0 pointer-events-none z-50"
+    >
+      <div
+        id="modal-content"
+        class="modal-content bg-white rounded-lg shadow-2xl max-w-lg w-full transform scale-95 opacity-0"
+      >
+        <div class="p-4">
+          <img
+            id="modal-img"
+            src=""
+            alt="Enlarged memory"
+            class="w-full h-auto object-cover rounded-t-lg max-h-[70vh]"
+          />
+        </div>
+        <div class="p-6 pt-2 text-center">
+          <p
+            id="modal-caption"
+            class="font-dancing-script text-3xl text-rose-500"
+          ></p>
+        </div>
+        <button
+          id="close-modal"
+          class="absolute -top-4 -right-4 bg-white rounded-full p-2 shadow-lg hover:bg-rose-100 transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6 text-rose-500"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // --- YOUR MEMORIES & QUESTIONS GO HERE ---
+        // To customize, edit this list.
+        // 1. Replace `imgUrl` with your photo URL.
+        // 2. Change `caption` to your personal message.
+        // 3. Update the `question` and `choices`. Any choice will reveal the photo!
+        const memories = [
+          {
+            imgUrl: "https://imgur.com/bxJKNEb.jpeg",
+            caption: "Where it all began...",
+            question: "Remember the first time when it's just the two of us?",
+            choices: [
+              "Such a shame we don't take a picture that day",
+              '"Yes i do but, Charles was supposed to be there"',
+              '"No, me amnesia"',
+            ],
+          },
+          {
+            imgUrl: "https://imgur.com/PTl0keN.jpeg",
+            caption: "A Date with other people around",
+            question:
+              "How do you feel when your friends were around in our date?",
+            choices: [
+              "Cannot remember",
+              "Cant manja manja bete",
+              "Where did we go?",
+            ],
+          },
+          {
+            imgUrl: "https://imgur.com/YnP5ojk.jpeg",
+            caption: "BANDUNG TRIPPP",
+            question: "What did you remember the most from the trip?",
+            choices: [
+              "Whoooooossssshhhhh",
+              "Nervous breakdown with Mami Papi around",
+              "Tired of walking",
+            ],
+          },
+          {
+            imgUrl: "https://imgur.com/u6gvepy.jpeg",
+            caption: "Lake dateee",
+            question: "Such a hot day la babi",
+            choices: [
+              "Yes, untung ada ecim",
+              "No, you're hotter",
+              "No, i'm hotter",
+            ],
+          },
+          {
+            imgUrl: "https://imgur.com/j0vydND.jpeg",
+            caption: "The long-awaited Aquarium Date",
+            question: "If i'm a fish, what kind of fish i am?",
+            choices: ["Manta", "Nemo", "Salmon (sashimi)"],
+          },
+          {
+            imgUrl: "https://imgur.com/e9GVci5.jpeg",
+            caption: "Anniversarrryyyyy",
+            question:
+              "Let's eat that stupid carpaccio again this month or next",
+            choices: ["YES", "YES", "NO, STAYCATION AJA"],
+          },
+        ];
+
+        let currentQuestionIndex = 0;
+        const gallery = document.getElementById("memory-gallery");
+        const quizContainer = document.getElementById("quiz-container");
+
+        const modal = document.getElementById("memory-modal");
+        const modalContent = document.getElementById("modal-content");
+        const modalImg = document.getElementById("modal-img");
+        const modalCaption = document.getElementById("modal-caption");
+        const closeModalBtn = document.getElementById("close-modal");
+
+        // Function to display the current question
+        function displayQuestion() {
+          quizContainer.innerHTML = ""; // Clear previous question
+          if (currentQuestionIndex < memories.length) {
+            const memory = memories[currentQuestionIndex];
+
+            const questionEl = document.createElement("h2");
+            questionEl.className =
+              "text-2xl md:text-3xl text-gray-700 font-medium mb-6";
+            questionEl.textContent = memory.question;
+            quizContainer.appendChild(questionEl);
+
+            const choicesContainer = document.createElement("div");
+            choicesContainer.className = "flex flex-wrap justify-center gap-4";
+
+            memory.choices.forEach((choice) => {
+              const choiceBtn = document.createElement("button");
+              choiceBtn.className =
+                "bg-white text-rose-500 font-semibold py-2 px-6 border border-rose-200 rounded-full shadow-sm hover:bg-rose-50 hover:scale-105 transition-transform";
+              choiceBtn.textContent = choice;
+              choiceBtn.addEventListener("click", handleAnswer);
+              choicesContainer.appendChild(choiceBtn);
+            });
+
+            quizContainer.appendChild(choicesContainer);
+          } else {
+            displayFinalMessage();
+          }
+        }
+
+        // Function to handle an answer click
+        function handleAnswer() {
+          revealMemory(currentQuestionIndex);
+          currentQuestionIndex++;
+          quizContainer.innerHTML = '<div class="h-[150px]"></div>'; // Placeholder to prevent layout shift
+
+          // --- CHANGE: Auto-scroll down ---
+          // A short delay allows the new element to be added to the DOM before we calculate the page height
+          setTimeout(() => {
+            window.scrollTo({
+              top: document.body.scrollHeight,
+              behavior: "smooth",
+            });
+          }, 100);
+
+          setTimeout(displayQuestion, 1200); // Wait a bit before showing the next question
+        }
+
+        // Function to reveal the memory polaroid
+        function revealMemory(index) {
+          const memory = memories[index];
+          const polaroid = document.createElement("div");
+          polaroid.className = "polaroid cursor-pointer";
+          polaroid.innerHTML = `
+                    <img src="${memory.imgUrl}" alt="${memory.caption}" class="w-full h-auto object-cover rounded-sm">
+                    <p class="polaroid-caption font-dancing-script text-gray-700">${memory.caption}</p>
+                `;
+          polaroid.addEventListener("click", () => openModal(memory));
+          gallery.appendChild(polaroid);
+        }
+
+        // Function to show a final message
+        function displayFinalMessage() {
+          quizContainer.innerHTML = "";
+          const finalMessage = document.createElement("h2");
+          finalMessage.className =
+            "font-dancing-script text-4xl md:text-5xl text-rose-500";
+          finalMessage.textContent =
+            "Made in 30 minutes seng, you are still playing 'overdose' currently. Love you!";
+          quizContainer.appendChild(finalMessage);
+        }
+
+        // Modal functions (unchanged)
+        function openModal(memory) {
+          modalImg.src = memory.imgUrl;
+          modalImg.alt = memory.caption;
+          modalCaption.textContent = memory.caption;
+          modal.classList.remove("pointer-events-none", "opacity-0");
+          modalContent.classList.remove("scale-95", "opacity-0");
+        }
+
+        function closeModal() {
+          modal.classList.add("pointer-events-none", "opacity-0");
+          modalContent.classList.add("scale-95", "opacity-0");
+        }
+
+        closeModalBtn.addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeModal();
+        });
+
+        // Start the quiz
+        displayQuestion();
+      });
+    </script>
+  </body>
+</html>
