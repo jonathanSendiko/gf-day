@@ -61,12 +61,32 @@
           transform: translateY(0) scale(1);
         }
       }
+
+      /* --- CHANGE: Styles for smooth image loading --- */
+      .img-placeholder {
+        width: 100%;
+        background-color: #f1f5f9; /* A soft gray placeholder background */
+        border-radius: 0.125rem; /* rounded-sm */
+        aspect-ratio: 4 / 3; /* Default aspect ratio */
+        overflow: hidden;
+      }
+      .img-placeholder img {
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+      }
+      .img-placeholder img.loaded {
+        opacity: 1;
+      }
+
       /* Modal styles */
       .modal-overlay {
         transition: opacity 0.3s ease-in-out;
       }
       .modal-content {
         transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+      }
+      #modal-img {
+        transition: opacity 0.4s ease-in;
       }
     </style>
   </head>
@@ -106,7 +126,7 @@
         id="modal-content"
         class="modal-content bg-white rounded-lg shadow-2xl max-w-lg w-full transform scale-95 opacity-0"
       >
-        <div class="p-4">
+        <div class="p-4 bg-gray-100">
           <img
             id="modal-img"
             src=""
@@ -145,10 +165,6 @@
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         // --- YOUR MEMORIES & QUESTIONS GO HERE ---
-        // To customize, edit this list.
-        // 1. Replace `imgUrl` with your photo URL.
-        // 2. Change `caption` to your personal message.
-        // 3. Update the `question` and `choices`. Any choice will reveal the photo!
         const memories = [
           {
             imgUrl: "https://imgur.com/bxJKNEb.jpeg",
@@ -216,21 +232,17 @@
         const modalCaption = document.getElementById("modal-caption");
         const closeModalBtn = document.getElementById("close-modal");
 
-        // Function to display the current question
         function displayQuestion() {
-          quizContainer.innerHTML = ""; // Clear previous question
+          quizContainer.innerHTML = "";
           if (currentQuestionIndex < memories.length) {
             const memory = memories[currentQuestionIndex];
-
             const questionEl = document.createElement("h2");
             questionEl.className =
               "text-2xl md:text-3xl text-gray-700 font-medium mb-6";
             questionEl.textContent = memory.question;
             quizContainer.appendChild(questionEl);
-
             const choicesContainer = document.createElement("div");
             choicesContainer.className = "flex flex-wrap justify-center gap-4";
-
             memory.choices.forEach((choice) => {
               const choiceBtn = document.createElement("button");
               choiceBtn.className =
@@ -239,45 +251,61 @@
               choiceBtn.addEventListener("click", handleAnswer);
               choicesContainer.appendChild(choiceBtn);
             });
-
             quizContainer.appendChild(choicesContainer);
           } else {
             displayFinalMessage();
           }
         }
 
-        // Function to handle an answer click
         function handleAnswer() {
           revealMemory(currentQuestionIndex);
           currentQuestionIndex++;
-          quizContainer.innerHTML = '<div class="h-[150px]"></div>'; // Placeholder to prevent layout shift
-
-          // --- CHANGE: Auto-scroll down ---
-          // A short delay allows the new element to be added to the DOM before we calculate the page height
+          quizContainer.innerHTML = '<div class="h-[150px]"></div>';
           setTimeout(() => {
             window.scrollTo({
               top: document.body.scrollHeight,
               behavior: "smooth",
             });
           }, 100);
-
-          setTimeout(displayQuestion, 1200); // Wait a bit before showing the next question
+          setTimeout(displayQuestion, 1200);
         }
 
-        // Function to reveal the memory polaroid
+        // --- CHANGE: Updated function to reveal memory with smooth loading ---
         function revealMemory(index) {
           const memory = memories[index];
           const polaroid = document.createElement("div");
           polaroid.className = "polaroid cursor-pointer";
-          polaroid.innerHTML = `
-                    <img src="${memory.imgUrl}" alt="${memory.caption}" class="w-full h-auto object-cover rounded-sm">
-                    <p class="polaroid-caption font-dancing-script text-gray-700">${memory.caption}</p>
-                `;
+
+          // Create placeholder and image elements
+          const placeholder = document.createElement("div");
+          placeholder.className = "img-placeholder";
+          const imageEl = document.createElement("img");
+          imageEl.className = "w-full h-full object-cover"; // Use h-full to fill placeholder
+          imageEl.alt = memory.caption;
+          placeholder.appendChild(imageEl);
+
+          // Create caption
+          const captionEl = document.createElement("p");
+          captionEl.className =
+            "polaroid-caption font-dancing-script text-gray-700";
+          captionEl.textContent = memory.caption;
+
+          polaroid.append(placeholder, captionEl);
           polaroid.addEventListener("click", () => openModal(memory));
           gallery.appendChild(polaroid);
+
+          // Load high-res image in background
+          const highResImage = new Image();
+          highResImage.onload = () => {
+            // Once loaded, set the src and fade it in
+            imageEl.src = highResImage.src;
+            // Set aspect ratio on placeholder to match image, preventing layout shift
+            placeholder.style.aspectRatio = `${highResImage.naturalWidth} / ${highResImage.naturalHeight}`;
+            imageEl.classList.add("loaded");
+          };
+          highResImage.src = memory.imgUrl; // Start loading
         }
 
-        // Function to show a final message
         function displayFinalMessage() {
           quizContainer.innerHTML = "";
           const finalMessage = document.createElement("h2");
@@ -288,13 +316,24 @@
           quizContainer.appendChild(finalMessage);
         }
 
-        // Modal functions (unchanged)
+        // --- CHANGE: Updated modal function for smooth loading ---
         function openModal(memory) {
-          modalImg.src = memory.imgUrl;
-          modalImg.alt = memory.caption;
+          // Set placeholder state
+          modalImg.style.opacity = "0";
+          modalImg.src = ""; // Clear old image
           modalCaption.textContent = memory.caption;
+
           modal.classList.remove("pointer-events-none", "opacity-0");
           modalContent.classList.remove("scale-95", "opacity-0");
+
+          // Load the high-res image for the modal
+          const modalHighResImage = new Image();
+          modalHighResImage.onload = function () {
+            modalImg.src = this.src;
+            modalImg.alt = memory.caption;
+            modalImg.style.opacity = "1";
+          };
+          modalHighResImage.src = memory.imgUrl;
         }
 
         function closeModal() {
